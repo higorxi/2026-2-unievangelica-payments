@@ -71,8 +71,15 @@ def test_item_persiste_no_banco(db):
     Act: Use listar_itens(db)
     Assert: Verifique se o item está na lista e se os dados estão corretos.
     """
-    # TODO: Implementar
-    pass
+    # arrange§
+    adicionar_item(db, "Notebook", 3500.00, 1)
+    # act
+    itens = listar_itens(db)
+    # assert
+    assert len(itens) == 1
+    assert itens[0]["nome"] == "Notebook"
+    assert itens[0]["preco"] == 3500.00
+    assert itens[0]["quantidade"] == 1
 
 def test_multiplos_itens_persistem(db):
     """
@@ -80,16 +87,28 @@ def test_multiplos_itens_persistem(db):
     Act: lista os itens
     Assert: exatamente 3 itens retornados
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    adicionar_item(db, "Notebook", 3500.00, 1)
+    adicionar_item(db, "Mouse Gamer", 250.00, 2)
+    adicionar_item(db, "Teclado Mecânico", 450.00, 1)
+    # act
+    itens = listar_itens(db)
+    # assert
+    assert len(itens) == 3
+    assert itens[0]["nome"] == "Notebook"
 
 def test_preco_negativo_lanca_value_error(db):
     """
     Assert: ValueError deve ser lançado
     Dica: use pytest.raises(ValueError)
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    with pytest.raises(ValueError):
+        adicionar_item(db, "Notebook", -100.00, 1)
+    # act
+    itens = listar_itens(db)
+    # assert
+    assert len(itens) == 0
 
 
 # =====================================================================
@@ -101,24 +120,38 @@ def test_carrinho_vazio_retorna_zero(db):
     Arrange: banco vazio (nenhum insert)
     Act + Assert: calcular_total retorna 0.0
     """
-    # TODO: Implementar
-    pass
+    # arrange
+
+    # act
+    itens = listar_itens(db)
+    # assert
+    assert len(itens) == 0
 
 def test_total_considera_quantidade(db):
     """
     Arrange: insere 3 unidades de R$ 50,00
     Assert: total == 150.0  (preco × quantidade)
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    adicionar_item(db, "Notebook", 50.00, 3)
+    # act
+    total = calcular_total(db)
+    # assert
+    assert total == 150.00
 
 def test_total_multiplos_itens(db):
     """
     Arrange: 3 itens com preços e quantidades diferentes
     Assert: total == soma correta
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    adicionar_item(db, "Notebook", 50.00, 3)
+    adicionar_item(db, "Mouse Gamer", 25.00, 2)
+    adicionar_item(db, "Teclado Mecânico", 45.00, 1)
+    # act
+    total = calcular_total(db)
+    # assert
+    assert total == 245.0
 
 
 # =====================================================================
@@ -131,13 +164,29 @@ def test_limpar_remove_todos_os_itens(db):
     Act: limpa o carrinho
     Assert: listar_itens retorna [] e total retorna 0.0
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    adicionar_item(db, "Notebook", 50.00, 3)
+    adicionar_item(db, "Mouse Gamer", 25.00, 2)
+    # act
+    limpar_carrinho(db)
+    # assert
+    itens = listar_itens(db)
+    assert len(itens) == 0
+    assert calcular_total(db) == 0.0
 
 def test_pode_adicionar_apos_limpar(db):
     """
     Arrange: adiciona, limpa, adiciona de novo
     Assert: somente o último item existe
     """
-    # TODO: Implementar
-    pass
+    # arrange
+    adicionar_item(db, "Notebook", 50.00, 3)
+    limpar_carrinho(db)
+    adicionar_item(db, "Mouse Gamer", 25.00, 2)
+    # act
+    itens = listar_itens(db)
+    # assert
+    assert len(itens) == 1
+    assert itens[0]["nome"] == "Mouse Gamer"
+    assert itens[0]["preco"] == 25.00
+    assert itens[0]["quantidade"] == 2
